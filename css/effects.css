@@ -1,0 +1,23 @@
+/* Motion and depth. All of it is switched off by prefers-reduced-motion. */
+.card { transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease); }
+.card:hover { transform: translateY(-3px); }
+
+.badge--glint {
+  background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .75) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: glint 3.6s ease-in-out infinite;
+}
+.modal[open] { animation: rise 240ms ease; }
+.modal[open]::backdrop { animation: fade 240ms ease; }
+.ticker__text { display: inline-block; }
+.ticker__text.is-fresh { animation: rise 420ms ease; }
+.toast, .switch__track::after { transition: opacity var(--ease), transform var(--ease), visibility var(--ease); }
+
+@keyframes glint { from, 55% { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
+  .card:hover { transform: none; }
+}

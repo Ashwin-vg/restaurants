@@ -1,0 +1,49 @@
+/* Design tokens: change colours, type, spacing and radii here only. */
+:root {
+  --color-bg: #F6F1E7;
+  --color-card: #EDE4D3;
+  --color-paper: #FBF8F2;
+  --color-accent: #C8B08A;
+  --color-text: #2C221B;
+  --color-muted: #6E5D4F;
+  --color-bronze: #9C7A47;
+  --color-bronze-deep: #765A2F; /* small text and selected buttons (contrast) */
+  --color-line: #D8CBB8;
+  --color-danger: #8E2F22;
+
+  --btn-bg: #2C221B;
+  --btn-text: #F5F1E8;
+  --btn-hover: #1A120D;
+
+  --print-ink: #000;
+  --print-paper: #fff;
+  --print-rule: #777;
+  --print-margin: 12mm;
+  --print-width: 120mm;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 19px;
+  --text-xl: 27px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --radius-sm: 4px;
+  --radius: 10px;
+  --control: 36px;
+  --header-height: 64px;
+  --rail-width: 372px;
+  --card-min: 220px;
+  --modal-width: 520px;
+  --shadow: 0 18px 40px -24px rgb(44 34 27 / .4);
+  --scrim: rgb(44 34 27 / .5);
+  --ease: 180ms ease;
+}

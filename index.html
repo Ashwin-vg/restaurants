@@ -8,7 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
   <header class="header">
@@ -27,6 +31,8 @@
   <div class="shell">
     <main class="catalog">
       <h1 class="sr-only">Menu</h1>
+      <button type="button" class="ticker" data-action="next-quote" title="Show another line"><span class="ticker__text" id="quote"></span></button>
+      <section id="spotlight" aria-label="Chef’s highlight"></section>
       <div class="toolbar">
         <div class="toolbar__tabs" id="tabs" role="group" aria-label="Filter by course"></div>
         <input type="search" id="search" class="input toolbar__search" placeholder="Search dishes or tags" aria-label="Search the menu" autocomplete="off">
@@ -54,9 +60,9 @@
         <p class="empty" id="cart-empty">Add a dish to begin.</p>
         <ul id="lines" aria-label="Items in your order"></ul>
         <form class="details" id="details" novalidate>
-          <fieldset class="segmented">
+          <fieldset class="choices">
             <legend class="label">Dining mode</legend>
-            <div class="segmented__options" id="modes"></div>
+            <div class="choices__list" id="modes"></div>
           </fieldset>
           <label class="label" id="table-field">Table number <small id="table-hint"></small>
             <input class="input" name="table" autocomplete="off">
@@ -69,7 +75,7 @@
 
       <div class="rail__foot">
         <label class="check" id="service-field">
-          <input type="checkbox" id="service"> <span id="service-label"></span>
+          <input type="checkbox" id="service" data-change="service"> <span id="service-label"></span>
         </label>
         <dl class="totals" id="totals" aria-live="polite"></dl>
         <p class="error" id="error" role="alert"></p>
@@ -93,7 +99,7 @@
     </div>
     <form class="modal__body" id="pay-form" novalidate autocomplete="off">
       <p class="pay__total"><span>Payable</span><span class="num" id="pay-amount"></span></p>
-      <fieldset class="pay__methods" id="pay-methods"><legend class="label">Payment method</legend></fieldset>
+      <fieldset class="choices choices--grid"><legend class="label">Payment method</legend><div class="choices__list" id="pay-methods"></div></fieldset>
 
       <div class="pay__panel" data-panel="upi">
         <p class="pay__demo">DEMO / NOT A REAL PAYMENT. This code cannot be scanned.</p>
@@ -103,6 +109,7 @@
           <p class="pay__note num" id="upi-order"></p>
           <p class="pay__status" id="upi-status" role="status"></p>
           <p class="pay__note">Time left: <span class="num" id="upi-timer"></span></p>
+          <label class="switch"><input type="checkbox" id="upi-paid" data-change="simulate"><span class="switch__track" aria-hidden="true"></span>Simulate payment received</label>
         </div>
       </div>
 
@@ -131,9 +138,6 @@
     </div>
   </dialog>
 
-  <template id="method-template">
-    <label><input type="radio" class="sr-only" name="method"><span class="btn btn--sm" data-field="label"></span></label>
-  </template>
 
   <dialog class="modal" id="bill-dialog" aria-labelledby="bill-title">
     <div class="modal__head">
@@ -159,6 +163,19 @@
     </div>
   </dialog>
 
+  <dialog class="modal" id="custom-dialog" aria-labelledby="custom-title">
+    <div class="modal__head">
+      <h2 id="custom-title"></h2>
+      <button type="button" class="btn btn--icon" data-action="close-dialog" aria-label="Close without saving">×</button>
+    </div>
+    <form class="modal__body" id="custom-form">
+      <div id="custom-groups"></div>
+      <label class="label">Note for this dish <small>(optional)</small> <input class="input" name="note" autocomplete="off"></label>
+    </form>
+    <div class="modal__foot"><button type="submit" class="btn btn--block" form="custom-form" id="custom-submit"></button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
   <div id="print-root" aria-hidden="true"></div>
   <noscript><p class="empty">Please enable JavaScript to view the menu.</p></noscript>
 
@@ -166,19 +183,26 @@
     <button type="button" class="btn btn--sm btn--toggle" data-action="filter"></button>
   </template>
 
-  <template id="mode-template">
-    <label><input type="radio" class="sr-only" name="mode"><span class="btn btn--sm" data-field="label"></span></label>
+  <template id="choice-template">
+    <label class="choice"><input class="sr-only"><span class="btn btn--sm" data-field="label"></span></label>
+  </template>
+
+  <template id="group-template">
+    <fieldset class="choices"><legend class="label" data-field="label"></legend><div class="choices__list" data-slot="options"></div></fieldset>
   </template>
 
   <template id="card-template">
     <li class="card">
-      <img class="card__media" data-image width="640" height="400" loading="lazy" decoding="async" alt="">
+      <img class="card__media" data-image width="320" height="200" loading="lazy" decoding="async" alt="">
       <div class="card__badges" data-slot="badges"></div>
       <h2 class="card__title" data-field="name"></h2>
       <p class="card__text" data-field="description"></p>
-      <div class="card__foot" data-slot="controls">
+      <div class="card__foot">
         <span class="num" data-field="price"></span>
-        <button type="button" class="btn btn--sm card__add" data-action="inc">Add</button>
+        <div class="card__actions">
+          <button type="button" class="btn btn--sm" data-action="customize">Customise</button>
+          <button type="button" class="btn btn--sm" data-action="add">Add</button>
+        </div>
       </div>
     </li>
   </template>
@@ -187,9 +211,9 @@
 
   <template id="stepper-template">
     <div class="stepper" role="group">
-      <button type="button" class="btn btn--icon" data-action="dec">−</button>
+      <button type="button" class="btn btn--icon" data-action="dec" data-verb="Remove one">−</button>
       <output class="num" data-field="qty"></output>
-      <button type="button" class="btn btn--icon" data-action="inc">+</button>
+      <button type="button" class="btn btn--icon" data-action="inc" data-verb="Add one">+</button>
     </div>
   </template>
 
@@ -197,11 +221,13 @@
     <li class="line">
       <div>
         <p class="line__name" data-field="name"></p>
+        <p class="line__unit" data-field="details"></p>
         <p class="line__unit num" data-field="unit"></p>
       </div>
       <p class="num" data-field="total"></p>
       <div class="line__controls" data-slot="controls">
-        <button type="button" class="btn btn--sm line__remove" data-action="remove">Remove</button>
+        <button type="button" class="btn btn--sm" data-action="edit">Edit</button>
+        <button type="button" class="btn btn--sm" data-action="remove">Remove</button>
       </div>
     </li>
   </template>
@@ -231,6 +257,7 @@
         .receipt .num, .receipt td + td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
         .receipt table { width: 100%; border-collapse: collapse; }
         .receipt th, .receipt td { padding-block: var(--space-1); border-bottom: 1px solid var(--color-line); text-align: right; vertical-align: top; }
+        .receipt td small { display: block; white-space: pre-line; font-family: var(--font-ui); }
         .receipt th { font-size: var(--text-xs); text-transform: uppercase; }
         .receipt th:first-child, .receipt td:first-child { text-align: left; }
         .receipt th + th, .receipt td + td { padding-left: var(--space-2); white-space: nowrap; }
@@ -262,9 +289,16 @@
   </template>
 
   <template id="receipt-line-template">
-    <tr><td data-field="name"></td><td data-field="qty"></td><td data-field="unit"></td><td data-field="total"></td></tr>
+    <tr><td><span data-field="name"></span><small data-field="details"></small></td><td data-field="qty"></td><td data-field="unit"></td><td data-field="total"></td></tr>
   </template>
 
-<script src="script.js"></script>
+  <script src="config/store.config.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="data/quotes.js"></script>
+  <script src="js/dom.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/billing.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
