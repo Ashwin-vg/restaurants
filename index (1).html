@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F1E7">
+  <title>Cosy Corner · Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__brand">
+      <span class="header__mark" data-brand="mark" aria-hidden="true"></span>
+      <div>
+        <p class="header__name" data-brand="name"></p>
+        <p class="header__tagline" data-brand="tagline"></p>
+      </div>
+    </div>
+    <button type="button" class="btn btn--sm" data-action="open-history" aria-haspopup="dialog">
+      <span>Order history (<span id="history-count">0</span>)</span>
+    </button>
+  </header>
+
+  <div class="shell">
+    <main class="catalog">
+      <h1 class="sr-only">Menu</h1>
+      <div class="toolbar">
+        <div class="toolbar__tabs" id="tabs" role="group" aria-label="Filter by course"></div>
+        <input type="search" id="search" class="input toolbar__search" placeholder="Search dishes or tags" aria-label="Search the menu" autocomplete="off">
+      </div>
+      <p class="sr-only" id="result-status" role="status"></p>
+      <ul class="menu" id="menu"></ul>
+      <p class="empty" id="no-results" hidden>Nothing matches.
+        <button type="button" class="btn btn--sm" data-action="reset-filters">Show all dishes</button>
+      </p>
+    </main>
+
+    <aside class="rail" id="rail" aria-labelledby="rail-title">
+      <div class="rail__head">
+        <div>
+          <p class="eyebrow" data-brand="name"></p>
+          <h2 id="rail-title">Your order</h2>
+        </div>
+        <div class="rail__actions">
+          <button type="button" class="btn btn--sm" id="clear" data-action="clear">Clear order</button>
+          <button type="button" class="btn btn--icon rail__close" data-action="close-drawer" aria-label="Close order">×</button>
+        </div>
+      </div>
+
+      <div class="rail__body">
+        <p class="empty" id="cart-empty">Add a dish to begin.</p>
+        <ul id="lines" aria-label="Items in your order"></ul>
+        <form class="details" id="details" novalidate>
+          <fieldset class="segmented">
+            <legend class="label">Dining mode</legend>
+            <div class="segmented__options" id="modes"></div>
+          </fieldset>
+          <label class="label" id="table-field">Table number <small id="table-hint"></small>
+            <input class="input" name="table" autocomplete="off">
+          </label>
+          <label class="label">Notes &amp; allergies <small>(optional)</small>
+            <textarea class="input" name="notes" rows="2" placeholder="e.g. Nut allergy"></textarea>
+          </label>
+        </form>
+      </div>
+
+      <div class="rail__foot">
+        <label class="check" id="service-field">
+          <input type="checkbox" id="service"> <span id="service-label"></span>
+        </label>
+        <dl class="totals" id="totals" aria-live="polite"></dl>
+        <p class="error" id="error" role="alert"></p>
+        <button type="button" class="btn btn--block" data-action="checkout">Order Now</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="backdrop" id="backdrop" data-action="close-drawer" hidden></div>
+  <button type="button" class="btn dock" id="dock" data-action="open-drawer" aria-controls="rail" aria-expanded="false">
+    <span id="dock-count"></span><span class="num" id="dock-total"></span>
+  </button>
+
+  <dialog class="modal" id="pay-dialog" aria-labelledby="pay-title">
+    <div class="modal__head">
+      <div>
+        <p class="eyebrow" data-brand="name"></p>
+        <h2 id="pay-title">Checkout</h2>
+      </div>
+      <button type="button" class="btn btn--icon" data-action="close-dialog" aria-label="Close checkout and keep order">×</button>
+    </div>
+    <form class="modal__body" id="pay-form" novalidate autocomplete="off">
+      <p class="pay__total"><span>Payable</span><span class="num" id="pay-amount"></span></p>
+      <fieldset class="pay__methods" id="pay-methods"><legend class="label">Payment method</legend></fieldset>
+
+      <div class="pay__panel" data-panel="upi">
+        <p class="pay__demo">DEMO / NOT A REAL PAYMENT. This code cannot be scanned.</p>
+        <div class="qr" id="qr"></div>
+        <div class="pay__center">
+          <p class="num" id="upi-handle"></p>
+          <p class="pay__note num" id="upi-order"></p>
+          <p class="pay__status" id="upi-status" role="status"></p>
+          <p class="pay__note">Time left: <span class="num" id="upi-timer"></span></p>
+        </div>
+      </div>
+
+      <div class="pay__panel" data-panel="card" hidden>
+        <p class="pay__demo">DEMO ONLY. Do not enter a real card. Nothing is charged, sent or stored.</p>
+        <label class="label">Name on card <input class="input" id="card-name" autocomplete="off"></label>
+        <label class="label">Card number <input class="input num" id="card-number" inputmode="numeric" maxlength="23" placeholder="4111 1111 1111 1111" autocomplete="off"></label>
+        <div class="pay__pair">
+          <label class="label">Expiry <input class="input num" id="card-expiry" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="off"></label>
+          <label class="label">CVV <input class="input num" id="card-cvv" type="password" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div class="pay__panel" data-panel="cash" hidden>
+        <p class="pay__note">Pay at the counter or to your server. The bill is marked unpaid.</p>
+      </div>
+
+      <div class="pay__panel" data-panel="later" hidden>
+        <label class="label">Staff or table reference <small>(optional)</small> <input class="input" id="later-ref" maxlength="40"></label>
+        <label class="label">Split note <small>(optional)</small> <input class="input" id="later-split" maxlength="80" placeholder="e.g. Split three ways"></label>
+      </div>
+      <p class="error" id="pay-error" role="alert"></p>
+    </form>
+    <div class="modal__foot">
+      <button type="submit" class="btn btn--block" id="pay-submit" form="pay-form"></button>
+    </div>
+  </dialog>
+
+  <template id="method-template">
+    <label><input type="radio" class="sr-only" name="method"><span class="btn btn--sm" data-field="label"></span></label>
+  </template>
+
+  <dialog class="modal" id="bill-dialog" aria-labelledby="bill-title">
+    <div class="modal__head">
+      <h2 id="bill-title">Your bill</h2>
+      <button type="button" class="btn btn--icon" data-action="close-dialog" aria-label="Close bill">×</button>
+    </div>
+    <div class="modal__body" id="bill"></div>
+    <div class="modal__foot">
+      <button type="button" class="btn" data-action="download" data-format="txt">Download .txt</button>
+      <button type="button" class="btn" data-action="download" data-format="html">Download Receipt</button>
+      <button type="button" class="btn" data-action="print">Print Bill</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="history-dialog" aria-labelledby="history-title">
+    <div class="modal__head">
+      <h2 id="history-title">This session’s orders</h2>
+      <button type="button" class="btn btn--icon" data-action="close-dialog" aria-label="Close order history">×</button>
+    </div>
+    <div class="modal__body">
+      <p class="empty" id="history-empty">No orders placed yet.</p>
+      <ul id="history"></ul>
+    </div>
+  </dialog>
+
+  <div id="print-root" aria-hidden="true"></div>
+  <noscript><p class="empty">Please enable JavaScript to view the menu.</p></noscript>
+
+  <template id="tab-template">
+    <button type="button" class="btn btn--sm btn--toggle" data-action="filter"></button>
+  </template>
+
+  <template id="mode-template">
+    <label><input type="radio" class="sr-only" name="mode"><span class="btn btn--sm" data-field="label"></span></label>
+  </template>
+
+  <template id="card-template">
+    <li class="card">
+      <img class="card__media" data-image width="640" height="400" loading="lazy" decoding="async" alt="">
+      <div class="card__badges" data-slot="badges"></div>
+      <h2 class="card__title" data-field="name"></h2>
+      <p class="card__text" data-field="description"></p>
+      <div class="card__foot" data-slot="controls">
+        <span class="num" data-field="price"></span>
+        <button type="button" class="btn btn--sm card__add" data-action="inc">Add</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="badge-template"><span class="badge"></span></template>
+
+  <template id="stepper-template">
+    <div class="stepper" role="group">
+      <button type="button" class="btn btn--icon" data-action="dec">−</button>
+      <output class="num" data-field="qty"></output>
+      <button type="button" class="btn btn--icon" data-action="inc">+</button>
+    </div>
+  </template>
+
+  <template id="line-template">
+    <li class="line">
+      <div>
+        <p class="line__name" data-field="name"></p>
+        <p class="line__unit num" data-field="unit"></p>
+      </div>
+      <p class="num" data-field="total"></p>
+      <div class="line__controls" data-slot="controls">
+        <button type="button" class="btn btn--sm line__remove" data-action="remove">Remove</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="row-template">
+    <div class="row"><dt data-field="label"></dt><dd class="num" data-field="value"></dd></div>
+  </template>
+
+  <template id="history-template">
+    <li class="history">
+      <div><p class="num" data-field="id"></p><p class="history__meta" data-field="meta"></p></div>
+      <button type="button" class="btn btn--sm" data-action="view-order">View</button>
+    </li>
+  </template>
+
+  <!-- The receipt carries its own styles, so screen, print and the downloaded file match. -->
+  <template id="receipt-template">
+    <article class="receipt">
+      <style>
+        .receipt { color: var(--color-text); font: var(--text-sm)/1.5 var(--font-ui); }
+        .receipt h3, .receipt p, .receipt dl, .receipt dd { margin: 0; }
+        .receipt h3 { font: 700 var(--text-xl)/1.2 var(--font-display); }
+        .receipt header, .receipt__thanks { text-align: center; }
+        .receipt .receipt__meta { margin-block: var(--space-3); padding-block: var(--space-2); border-block: 1px dashed var(--color-bronze); }
+        .receipt .row { display: flex; justify-content: space-between; gap: var(--space-3); }
+        .receipt dd { text-align: right; }
+        .receipt .num, .receipt td + td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+        .receipt table { width: 100%; border-collapse: collapse; }
+        .receipt th, .receipt td { padding-block: var(--space-1); border-bottom: 1px solid var(--color-line); text-align: right; vertical-align: top; }
+        .receipt th { font-size: var(--text-xs); text-transform: uppercase; }
+        .receipt th:first-child, .receipt td:first-child { text-align: left; }
+        .receipt th + th, .receipt td + td { padding-left: var(--space-2); white-space: nowrap; }
+        .receipt .receipt__totals { margin-top: var(--space-3); }
+        .receipt .row--grand { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 2px solid var(--color-text); font-size: var(--text-lg); font-weight: 700; }
+        .receipt .receipt__notes { margin-top: var(--space-3); padding: var(--space-2); border: 1px solid var(--color-line); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .receipt .receipt__thanks { margin-top: var(--space-4); font: italic 500 var(--text-lg) var(--font-display); }
+        @media print {
+          .receipt { --color-text: var(--print-ink); --color-bronze: var(--print-ink); --color-line: var(--print-rule); }
+          .receipt tr, .receipt__totals, .receipt__notes { break-inside: avoid; }
+        }
+      </style>
+      <header>
+        <h3 data-field="brand"></h3>
+        <p data-field="tagline"></p>
+        <p data-field="address"></p>
+        <p data-field="phone"></p>
+        <p data-field="taxId"></p>
+      </header>
+      <dl class="receipt__meta" data-slot="meta"></dl>
+      <table>
+        <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead>
+        <tbody data-slot="lines"></tbody>
+      </table>
+      <dl class="receipt__totals" data-slot="totals"></dl>
+      <p class="receipt__notes" data-field="notes"></p>
+      <p class="receipt__thanks" data-field="thanks"></p>
+    </article>
+  </template>
+
+  <template id="receipt-line-template">
+    <tr><td data-field="name"></td><td data-field="qty"></td><td data-field="unit"></td><td data-field="total"></td></tr>
+  </template>
+
+<script src="script.js"></script>
+</body>
+</html>
