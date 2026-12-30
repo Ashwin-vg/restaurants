@@ -1,3 +1,4 @@
+/* === css/tokens.css === */
 /* Design tokens: change colours, type, spacing and radii here only. */
 :root {
   --color-bg: #F6F1E7;
@@ -46,4 +47,15 @@
   --shadow: 0 18px 40px -24px rgb(44 34 27 / .4);
   --scrim: rgb(44 34 27 / .5);
   --ease: 180ms ease;
+}
+  
+:root { --color-bg: #F8F0E4; --color-card: #F3E7D6; --color-paper: #FDF8F0; --color-line: #E4D5C1; --brand-dark: #47240F; --gold: #E8B977;
+  --btn-bg: #3A1F10; --btn-hover: #241207; --rail-width: 400px; --header-height: 84px; }
+@media screen {
+  :root[data-theme="dark"] { --color-bg: #17100B; --color-card: #261B13; --color-paper: #20170F; --color-line: #3F2F22; --color-text: #F5EBDD; --color-muted: #BBA791;
+    --color-bronze-deep: #D9B57E; --brand-dark: #8A5326; --btn-bg: #7A4A25; --btn-hover: #935B30; --color-danger: #FF9C8A; color-scheme: dark; }
+  :root[data-theme="dark"] .choice input:checked + .btn { color: #1C120A; background: var(--gold); border-color: var(--gold); }
+}
+@media (max-width: 1240px) {
+  :root { --rail-width: 350px; }
 }

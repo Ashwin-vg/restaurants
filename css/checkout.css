@@ -1,0 +1,25 @@
+/* Payment dialog, demo QR, history rows and toast. */
+.history { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-line); font-size: var(--text-sm); }
+.history__meta { color: var(--color-muted); }
+.pay__total { display: flex; justify-content: space-between; margin-bottom: var(--space-3); font-size: var(--text-lg); font-weight: 700; }
+.pay__panel { display: grid; gap: var(--space-3); }
+.pay__note { font-size: var(--text-sm); color: var(--color-muted); }
+.pay__demo { padding: var(--space-2); border: 1px dashed var(--color-danger); border-radius: var(--radius); color: var(--color-danger); font-size: var(--text-sm); font-weight: 600; text-align: center; }
+.pay__center { text-align: center; }
+.pay__status { display: inline-block; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-accent); border-radius: var(--radius); background: var(--color-card); font-size: var(--text-sm); font-weight: 600; }
+.pay__pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.qr { width: min(200px, 100%); margin: 0 auto; padding: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--print-paper); }
+.qr svg { display: block; width: 100%; }
+.switch { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; }
+.switch__track { width: 40px; height: 22px; padding: 2px; border-radius: 22px; background: var(--color-line); }
+.switch__track::after { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--color-paper); }
+.switch input:checked + .switch__track { background: var(--btn-bg); }
+.switch input:checked + .switch__track::after { transform: translateX(18px); }
+.switch input:focus-visible + .switch__track { outline: 2px solid var(--color-bronze-deep); outline-offset: 2px; }
+.toast { position: fixed; left: 50%; bottom: var(--space-5); z-index: 60; padding: var(--space-2) var(--space-4); border-radius: var(--radius); background: var(--btn-bg); color: var(--btn-text); font-size: var(--text-sm); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-50%, var(--space-2)); }
+.toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (max-width: 520px) {
+  .toast { bottom: 80px; }
+}
+.qr { color: #000; }

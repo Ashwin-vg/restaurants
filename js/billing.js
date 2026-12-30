@@ -1,3 +1,4 @@
+/* === js/billing.js === */
 /** Billing: money, pricing, totals, orders, dummy QR, receipt files. */
 window.CC = window.CC || {};
 

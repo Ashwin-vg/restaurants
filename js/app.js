@@ -1,3 +1,4 @@
+/* === js/app.js === */
 /** App: start-up, quote ticker, event routing, checkout and receipts. */
 (() => {
   const { config, billing, render } = CC;
@@ -7,7 +8,7 @@
   const dish = (id) => menu.find((item) => item.id === id);
 
   const ui = Object.fromEntries(
-    ['quote', 'spotlight', 'tabs', 'search', 'menu', 'no-results', 'result-status', 'rail', 'lines', 'cart-empty', 'details',
+    ['quote', 'spotlight', 'hero-slide', 'hero-dots', 'tabs', 'search', 'menu', 'no-results', 'result-status', 'rail', 'lines', 'cart-empty', 'details',
       'modes', 'table-field', 'table-hint', 'service', 'service-field', 'service-label', 'totals', 'error', 'clear', 'backdrop',
       'dock', 'dock-count', 'dock-total', 'bill-dialog', 'bill', 'history-dialog', 'history', 'history-empty', 'history-count',
       'print-root', 'pay-dialog', 'pay-form', 'pay-amount', 'pay-methods', 'pay-error', 'pay-submit', 'qr', 'upi-handle',
@@ -16,7 +17,32 @@
       .map((id) => [id.replace(/-(\w)/g, (_, c) => c.toUpperCase()), byId(id)]),
   );
   const cards = new Map(menu.map((item) => [item.id, render.card(item)]));
-  const featured = menu.find((item) => item.highlight);
+  const featured = menu.filter((item) => item.highlight).sort((a, b) => (b.hero || 0) - (a.hero || 0));
+  let heroIndex = 0;
+
+  const icon = (name) => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const use = document.createElementNS(ns, 'use');
+    svg.setAttribute('class', 'ic');
+    svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', `#i-${name}`);
+    svg.append(use);
+    return svg;
+  };
+
+  function showHero(index) {
+    if (!featured.length) return;
+    heroIndex = (index + featured.length) % featured.length;
+    ui.heroSlide.replaceChildren(render.hero(featured[heroIndex]));
+    [...ui.heroDots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === heroIndex)));
+  }
+
+  function setTheme(dark) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('[data-action="toggle-theme"]').setAttribute('aria-pressed', String(dark));
+    try { localStorage.setItem(config.themeKey, dark ? 'dark' : 'light'); } catch { /* not saved */ }
+  }
   const drawerMedia = window.matchMedia(config.drawerQuery);
   let editing = null; // { itemId, key? } while the customise dialog is open
   let draft = null; // order awaiting payment; the cart is kept until it is confirmed
@@ -73,7 +99,7 @@
       if (match) shown += 1;
     });
 
-    ui.spotlight.hidden = !featured || category !== 'All' || terms.length > 0;
+    ui.spotlight.hidden = !featured.length || category !== 'All' || terms.length > 0;
     ui.noResults.hidden = shown > 0;
     ui.resultStatus.textContent = `${shown} ${shown === 1 ? 'dish' : 'dishes'} shown`;
     ui.tabs.querySelectorAll('button').forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.category === category)));
@@ -86,6 +112,8 @@
     ui.lines.replaceChildren(...lines.map(render.cartLine));
     ui.totals.replaceChildren(...billing.totalRows(totals).map(render.row));
     ui.cartEmpty.hidden = count > 0;
+    ui.totals.hidden = count === 0;
+    ui.serviceField.hidden = count === 0 || config.service.rate === 0;
     ui.clear.disabled = count === 0;
     ui.dockCount.textContent = `View order · ${count} ${count === 1 ? 'item' : 'items'}`;
     ui.dockTotal.textContent = billing.formatMoney(totals.grand);
@@ -165,14 +193,14 @@
   function disarmClear() {
     clearTimeout(clearTimer);
     ui.clear.classList.remove('is-armed');
-    ui.clear.textContent = 'Clear order';
+    ui.clear.lastElementChild.textContent = 'Clear order';
   }
 
   /** First click arms the button, second click clears. */
   function clearOrder() {
     if (!ui.clear.classList.contains('is-armed')) {
       ui.clear.classList.add('is-armed');
-      ui.clear.textContent = 'Confirm clear?';
+      ui.clear.lastElementChild.textContent = 'Confirm clear?';
       clearTimer = setTimeout(disarmClear, config.timing.confirmMs);
       return;
     }
@@ -291,10 +319,16 @@
 
   /** Design tokens used by the receipt, read from the page so the downloaded file matches. */
   function tokenCss() {
-    const styles = getComputedStyle(document.documentElement);
+    // Read the light values even in Cellar Dark, so saved receipts stay readable.
+    const root = document.documentElement;
+    const theme = root.dataset.theme;
+    root.dataset.theme = 'light';
+    const styles = getComputedStyle(root);
     const used = `${ui.bill.innerHTML} ${billing.buildHtmlReceipt('', '', '')}`.match(/var\(--[\w-]+/g);
     const names = new Set(used.map((match) => match.slice(4)));
-    return [...names].map((name) => `${name}: ${styles.getPropertyValue(name)};`).join(' ');
+    const css = [...names].map((name) => `${name}: ${styles.getPropertyValue(name)};`).join(' ');
+    root.dataset.theme = theme;
+    return css;
   }
 
   function downloadReceipt({ format }) {
@@ -330,6 +364,18 @@
 
   /* ---------- Events ---------- */
   const clickActions = {
+    'show-menu': () => { setDrawer(false); window.scrollTo({ top: 0 }); },
+    'show-orders': () => {
+      if (drawerMedia.matches) { setDrawer(true); return; }
+      window.scrollTo({ top: 0 });
+      ui.rail.classList.remove('is-flash');
+      void ui.rail.offsetWidth;
+      ui.rail.classList.add('is-flash');
+      ui.rail.querySelector('input:checked')?.focus({ preventScroll: true });
+    },
+    'toggle-theme': () => setTheme(document.documentElement.dataset.theme !== 'dark'),
+    'hero-step': ({ step }) => showHero(heroIndex + Number(step)),
+    'hero-dot': ({ index }) => showHero(Number(index)),
     add: ({ id }) => addDish(id),
     customize: ({ id }) => openCustomise(id),
     edit: ({ key }) => openCustomise(store.state.cart.lines.find((l) => l.key === key).itemId, key),
@@ -394,11 +440,26 @@
     ui.customForm.elements.note.maxLength = limits.itemNoteMaxLength;
     ui.serviceLabel.textContent = `Add voluntary ${service.label.toLowerCase()} (${billing.formatPercent(service.rate)})`;
     ui.serviceField.hidden = service.rate === 0;
-    ui.tabs.append(...['All', ...new Set(menu.map((item) => item.category))].map(render.tab));
+    ui.tabs.append(render.tab('All'), ...config.categories.map(({ id, icon: name }) => {
+      const tab = render.tab(id);
+      tab.prepend(icon(name));
+      return tab;
+    }));
     ui.modes.append(...render.choices('radio', 'mode', config.diningModes));
+    ui.modes.querySelectorAll('.btn').forEach((button, i) => button.prepend(icon(i ? 'bag' : 'table')));
     ui.payMethods.append(...render.choices('radio', 'method', config.paymentMethods));
     ui.payMethods.querySelector('input').defaultChecked = true;
-    if (featured) ui.spotlight.append(render.spotlight(featured));
+    ui.heroDots.append(...featured.map((item, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      Object.assign(dot.dataset, { action: 'hero-dot', index });
+      dot.setAttribute('aria-label', `Show ${item.name}`);
+      return dot;
+    }));
+    showHero(0);
+    let saved = null;
+    try { saved = localStorage.getItem(config.themeKey); } catch { /* default */ }
+    setTheme(saved === 'dark');
     ui.menu.append(...cards.values());
     store.subscribe(refresh);
     bindEvents();

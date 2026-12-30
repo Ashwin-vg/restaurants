@@ -1,3 +1,4 @@
+/* === data/quotes.js === */
 /** Ticker lines. Add, remove or reorder freely. */
 window.CC = window.CC || {};
 

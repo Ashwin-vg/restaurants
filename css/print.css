@@ -1,3 +1,4 @@
+/* === css/print.css === */
 /* Loaded with media="print". Receipt ink rules live with the receipt template. */
 @media print {
   @page { margin: var(--print-margin); }
@@ -8,7 +9,7 @@
   body.has-bill > #print-root { display: block; max-width: var(--print-width); margin: 0 auto; }
 
   /* Printing the menu itself: drop the controls. */
-  .header, .toolbar, .rail, .dock, .backdrop, .ticker, .spotlight, .toast, .card__actions, .stepper { display: none !important; }
+  .header, .toolbar, .rail, .dock, .backdrop, .ticker, .hero, .toast, .card__actions, .stepper { display: none !important; }
   .shell { display: block; }
   .card { background: var(--print-paper); break-inside: avoid; }
 }

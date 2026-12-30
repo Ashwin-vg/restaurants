@@ -1,3 +1,4 @@
+/* === data/menu.js === */
 /**
  * Menu catalog.
  * Item: { id (unique, permanent), category, name, price (major units), tags, description,
@@ -63,16 +64,25 @@ CC.optionGroups = {
   extras_dessert: { label: 'Add-ons', type: 'many', options: [choice('ice_cream', 'Vanilla bean ice cream', 220), choice('berries', 'Fresh berries', 190)] },
 };
 
+
 CC.menu = [
-  { id: 's1', image: ART.burrata, alt: 'Illustration: Burrata on a plate with tomatoes and basil', category: 'Starters', name: 'Burrata & Heirloom Tomato', price: 950, tags: ['Vegetarian', 'Gluten-free'],
+  { id: 't1', image: PHOTO.tartine, alt: 'Burrata and fig tartine on a ceramic plate', category: 'Small Plates', name: 'Burrata & Fig Tartine', price: 480, label: 'Popular', tags: ['Vegetarian'],
+    description: 'Sourdough levain, roasted black mission figs, aged balsamic glaze.' },
+  { id: 'r1', options: ['spice', 'extras_main'], highlight: true, image: PHOTO.ragu, alt: 'Bowl of pappardelle with lamb ragu', category: 'Mains', name: 'Slow-Braised Lamb Ragu', price: 790, label: 'Signature', tags: [],
+    description: 'Hand-cut pappardelle, rosemary jus, 24-month Parmigiano Reggiano.' },
+  { id: 'ti', options: ['sweetness', 'extras_dessert'], highlight: true, image: PHOTO.tiramisu, alt: 'Tiramisu in a stemmed glass', category: 'Desserts', name: 'Espresso Tiramisu', price: 390, label: 'Cellar Sweet', tags: [],
+    description: 'Single-origin espresso savoiardi, whipped mascarpone, dark Valrhona cocoa.' },
+  { id: 'tb', highlight: true, hero: 1, image: PHOTO.toast, alt: 'Brioche toast topped with mascarpone and shaved black truffle', category: 'Small Plates', name: 'Truffle Brioche Toast', price: 540, tags: ['Vegetarian'],
+    description: 'Whipped mascarpone, shaved black truffle, and warm sea-salt brioche finished with thyme honey.' },
+  { id: 's1', image: ART.burrata, alt: 'Illustration: Burrata on a plate with tomatoes and basil', category: 'Small Plates', name: 'Burrata & Heirloom Tomato', price: 950, tags: ['Vegetarian', 'Gluten-free'],
     description: 'Creamy burrata, slow-roasted tomatoes, basil oil and aged balsamic.' },
-  { id: 's2', options: ['extras_soup'], image: ART.veloute, alt: 'Illustration: Bowl of mushroom soup with a swirl of cream', category: 'Starters', name: 'Wild Mushroom Velouté', price: 750, tags: ['Vegetarian'],
+  { id: 's2', options: ['extras_soup'], image: ART.veloute, alt: 'Illustration: Bowl of mushroom soup with a swirl of cream', category: 'Small Plates', name: 'Wild Mushroom Velouté', price: 750, tags: ['Vegetarian'],
     description: 'Porcini and chestnut mushroom soup finished with truffle cream and chive.' },
-  { id: 's3', options: ['spice'], image: ART.scallops, alt: 'Illustration: Three seared scallops on a plate', category: 'Starters', name: 'Seared Hokkaido Scallops', price: 1650, tags: ['Seafood'],
+  { id: 's3', options: ['spice'], image: ART.scallops, alt: 'Illustration: Three seared scallops on a plate', category: 'Small Plates', name: 'Seared Hokkaido Scallops', price: 1650, tags: ['Seafood'],
     description: 'Cauliflower silk, brown butter, golden raisins and caper.' },
-  { id: 's4', image: ART.parfait, alt: 'Illustration: Parfait with toasted brioche and jelly', category: 'Starters', name: 'Chicken Liver Parfait', price: 850, tags: ['Chef’s choice'],
+  { id: 's4', image: ART.parfait, alt: 'Illustration: Parfait with toasted brioche and jelly', category: 'Small Plates', name: 'Chicken Liver Parfait', price: 850, tags: ['Chef’s choice'],
     description: 'Port jelly, pickled shallot and warm toasted brioche.' },
-  { id: 'm1', highlight: true, options: ['spice', 'extras_main'], image: ART.risotto, alt: 'Illustration: Risotto topped with black truffle', category: 'Mains', name: 'Black Truffle Risotto', price: 1850, tags: ['Vegetarian', 'Signature'],
+  { id: 'm1', options: ['spice', 'extras_main'], image: ART.risotto, alt: 'Illustration: Risotto topped with black truffle', category: 'Mains', name: 'Black Truffle Risotto', price: 1850, tags: ['Vegetarian', 'Signature'],
     description: 'Aged carnaroli, Parmigiano-Reggiano and shaved black truffle.' },
   { id: 'm2', options: ['spice', 'extras_main'], image: ART.lobster, alt: 'Illustration: Lobster tail on saffron sauce', category: 'Mains', name: 'Butter-Poached Lobster', price: 3800, tags: ['Seafood', 'Signature'],
     description: 'Saffron beurre blanc, fennel confit and sea herbs.' },
@@ -88,12 +98,12 @@ CC.menu = [
     description: 'Silken custard beneath a thin, crackling caramel.' },
   { id: 'd3', options: ['extras_dessert'], image: ART.citron, alt: 'Illustration: Slice of lemon tart with meringue', category: 'Desserts', name: 'Tarte au Citron', price: 750, tags: ['Vegetarian'],
     description: 'Sharp lemon curd, sablé pastry and torched meringue.' },
-  { id: 'b1', options: ['sweetness', 'milk_tea'], image: ART.darjeeling, alt: 'Illustration: Cup of amber Darjeeling tea', category: 'Beverages', name: 'Darjeeling First Flush', price: 450, tags: ['Hot', 'Vegan'],
+  { id: 'b1', options: ['sweetness', 'milk_tea'], image: ART.darjeeling, alt: 'Illustration: Cup of amber Darjeeling tea', category: 'Cellar', name: 'Darjeeling First Flush', price: 450, tags: ['Hot', 'Vegan'],
     description: 'Single-estate leaves, served by the pot.' },
-  { id: 'b2', options: ['roast', 'sweetness', 'milk'], image: ART.pourover, alt: 'Illustration: Cup of black coffee', category: 'Beverages', name: 'Single-Origin Pour Over', price: 500, tags: ['Hot', 'Vegan'],
+  { id: 'b2', options: ['roast', 'sweetness', 'milk'], image: ART.pourover, alt: 'Illustration: Cup of black coffee', category: 'Cellar', name: 'Single-Origin Pour Over', price: 500, tags: ['Hot', 'Vegan'],
     description: 'Hand-brewed coffee with notes of cacao and stone fruit.' },
-  { id: 'b3', options: ['sweetness', 'base'], image: ART.spritz, alt: 'Illustration: Sparkling spritz with a lemon slice', category: 'Beverages', name: 'Yuzu & Elderflower Spritz', price: 650, tags: ['Zero-proof', 'Vegan'],
+  { id: 'b3', options: ['sweetness', 'base'], image: ART.spritz, alt: 'Illustration: Sparkling spritz with a lemon slice', category: 'Cellar', name: 'Yuzu & Elderflower Spritz', price: 650, tags: ['Zero-proof', 'Vegan'],
     description: 'Sparkling, floral and bright, with a twist of citrus.' },
-  { id: 'b4', image: ART.water, alt: 'Illustration: Bottle and glass of mineral water', category: 'Beverages', name: 'Sparkling Mineral Water', price: 400, tags: ['750 ml'],
+  { id: 'b4', image: ART.water, alt: 'Illustration: Bottle and glass of mineral water', category: 'Cellar', name: 'Sparkling Mineral Water', price: 400, tags: ['750 ml'],
     description: 'Chilled, with lemon on request.' },
 ];

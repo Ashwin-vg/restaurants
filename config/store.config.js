@@ -1,3 +1,4 @@
+/* === config/store.config.js === */
 /** Store settings: brand, money, charges, payments and behaviour. */
 window.CC = window.CC || {};
 
@@ -27,5 +28,9 @@ CC.config = {
   orderId: { prefix: 'CC' },
   receipt: { textWidth: 42 },
   storageKeys: { cart: 'cosyCorner.cart.v4', history: 'cosyCorner.history.v4', popularity: 'cosyCorner.popularity.v1' },
+  categories: [ // tab order and icons
+    { id: 'Small Plates', icon: 'leaf' }, { id: 'Mains', icon: 'cloche' }, { id: 'Cellar', icon: 'glass' }, { id: 'Desserts', icon: 'cake' },
+  ],
+  themeKey: 'cosyCorner.theme',
   drawerQuery: '(max-width: 960px)', // keep in step with css/layout.css
 };

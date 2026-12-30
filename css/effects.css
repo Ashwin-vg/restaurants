@@ -1,3 +1,4 @@
+/* === css/effects.css === */
 /* Motion and depth. All of it is switched off by prefers-reduced-motion. */
 .card { transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease); }
 .card:hover { transform: translateY(-3px); }

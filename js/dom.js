@@ -1,3 +1,4 @@
+/* === js/dom.js === */
 /** Reusable DOM helpers: lookup, templates, event routing. */
 window.CC = window.CC || {};
 

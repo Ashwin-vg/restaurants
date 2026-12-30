@@ -1,3 +1,4 @@
+/* === js/state.js === */
 /** State: cart, customisations, filters, history and popularity counts. */
 window.CC = window.CC || {};
 

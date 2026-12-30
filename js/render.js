@@ -1,10 +1,13 @@
+/* === js/render.js === */
 /** Renderers: one builder per kind of element, all made from <template> nodes. */
 window.CC = window.CC || {};
 
 CC.render = (() => {
   const { config, billing } = CC;
   const { slot, createElementFromTemplate: create, tagButtons } = CC.dom;
-  const price = (item) => billing.formatMoney(billing.toMinor(item.price));
+  // Menu prices drop ".00"; bills keep full precision.
+  const priceFormat = new Intl.NumberFormat(config.currency.locale, { style: 'currency', currency: config.currency.code, minimumFractionDigits: 0 });
+  const price = (item) => priceFormat.format(item.price);
 
   const row = ({ label, value, isGrand }) => {
     const node = create('row-template', { label, value });
@@ -35,7 +38,6 @@ CC.render = (() => {
   /** Wires a card or spotlight to its dish. */
   function bindDish(node, item) {
     setImage(node, item);
-    if (!item.options) node.querySelector('[data-action="customize"]').textContent = 'Add note';
     tagButtons(node, { id: item.id }, item.name);
     return node;
   }
@@ -46,28 +48,22 @@ CC.render = (() => {
     return node;
   }
 
-  /** The highlight reuses the card template, laid out wide. */
-  function spotlight(item) {
-    const node = card(item);
-    delete node.dataset.card;
-    const body = document.createElement('div');
-    body.className = 'spotlight__body';
-    body.append(badge('Chef’s highlight', true), ...[...node.children].slice(1));
-    body.querySelector('.card__title').classList.add('spotlight__title');
-    const wrapper = document.createElement('div');
-    wrapper.className = 'card spotlight';
-    wrapper.append(node.querySelector('[data-image]'), body);
-    return wrapper;
+  /** One slide of the highlight carousel. */
+  function hero(item) {
+    return bindDish(create('hero-template', { name: item.name, description: item.description, price: price(item) }), item);
   }
 
   /** Refreshes the badges on a card: course, tags, popularity and quantity in the cart. */
   function updateCard(node, item, { ordered, isPopular, inCart }) {
     node.classList.toggle('is-selected', inCart > 0);
-    slot(node, 'badges').replaceChildren(
-      ...(isPopular ? [badge(`Most chosen · ${ordered} ordered`, true)] : []),
-      ...(inCart ? [badge(`${inCart} in order`)] : []),
-      ...[item.category.replace(/s$/, ''), ...item.tags].map((tag) => badge(tag)),
-    );
+    const veg = item.tags.some((tag) => tag === 'Vegetarian' || tag === 'Vegan');
+    const extra = item.tags.filter((tag) => tag === 'Gluten-free' || tag === 'Seafood');
+    const lead = isPopular ? `Most chosen · ${ordered}` : item.label;
+    const vegBadge = veg ? badge('Veg') : null;
+    vegBadge?.classList.add('badge--veg');
+    slot(node, 'badges').replaceChildren(...[
+      lead && badge(lead, isPopular), vegBadge, ...extra.map((tag) => badge(tag)), inCart && badge(`${inCart} in order`),
+    ].filter(Boolean));
   }
 
   function cartLine(line) {
@@ -136,5 +132,5 @@ CC.render = (() => {
     return node;
   };
 
-  return { row, choices, card, spotlight, updateCard, cartLine, optionGroups, receipt, historyEntry, tab };
+  return { row, choices, card, hero, updateCard, cartLine, optionGroups, receipt, historyEntry, tab };
 })();

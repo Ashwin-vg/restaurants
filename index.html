@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F1E7">
   <title>Cosy Corner · Order</title>
+  <script>
+    // Setup check: names any stylesheet or script that could not be loaded.
+    addEventListener('error', ({ target }) => {
+      const path = target.getAttribute?.(target.tagName === 'LINK' ? 'href' : 'src');
+      if (!['LINK', 'SCRIPT'].includes(target.tagName) || !path || /^https?:/.test(path)) return;
+      const show = () => {
+        const note = document.createElement('p');
+        note.textContent = `File not found: ${path} (check its folder and exact name)`;
+        note.style.cssText = 'margin:0;padding:8px 16px;background:#8E2F22;color:#fff;font:14px system-ui';
+        document.body.prepend(note);
+      };
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', show); else show();
+    }, true);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -12,30 +26,63 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/effects.css">
   <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/cart.css">
+  <link rel="stylesheet" href="css/checkout.css">
   <link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M17 3c-2 1-3 4-3 8h3v10"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.500h4.500M12 8v5l3 2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l8-8"/></symbol><symbol id="i-cloche" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0zM2 20h20M12 9V7"/></symbol><symbol id="i-glass" viewBox="0 0 24 24"><path d="M7 3h10c0 6-2 9-5 9S7 9 7 3zM12 12v8M8 21h8"/></symbol><symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20h16v-7H4zM4 16c2 2 4-2 8 0s6-2 8 0M7 13v-2a5 5 0 0 1 10 0v2M12 6V3"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><path d="M3 9h18M6 9v11M18 9v11M8 14h8M7 5h10"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h3l2 11h10l3-8H7M10 20h.010M17 20h.010"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM16 16l5 5"/></symbol></svg>
   <header class="header">
     <div class="header__brand">
-      <span class="header__mark" data-brand="mark" aria-hidden="true"></span>
+      <span class="header__mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4v10M17 21q7-11 14 0zM12 30h24M24 30v10M8 24v16M8 33h7v7M40 24v16M40 33h-7v7"/></svg></span>
       <div>
         <p class="header__name" data-brand="name"></p>
         <p class="header__tagline" data-brand="tagline"></p>
       </div>
     </div>
-    <button type="button" class="btn btn--sm" data-action="open-history" aria-haspopup="dialog">
-      <span>Order history (<span id="history-count">0</span>)</span>
-    </button>
+    <nav class="nav" aria-label="Primary">
+      <button type="button" class="nav__tab" data-action="show-menu" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button>
+      <button type="button" class="nav__tab" data-action="show-orders"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span></button>
+      <button type="button" class="nav__tab" data-action="open-history" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span></button>
+    </nav>
+    <div class="header__actions">
+      <button type="button" class="nav__theme" data-action="toggle-theme" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>Cellar Dark</span></button>
+      <button type="button" class="btn header__history" data-action="open-history" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>Order history (<span id="history-count">0</span>)</span></button>
+    </div>
   </header>
+
+  <template id="hero-template">
+    <div class="hero__content">
+      <img class="hero__image" data-image alt="">
+      <div class="hero__text">
+        <p class="hero__label">Chef’s Highlight</p>
+        <h2 data-field="name"></h2>
+        <p data-field="description"></p>
+        <div class="hero__buy">
+          <span class="hero__price" data-field="price"></span>
+          <button type="button" class="hero__btn" data-action="customize">Customise</button>
+          <button type="button" class="hero__btn hero__btn--gold" data-action="add">Add to order</button>
+        </div>
+      </div>
+    </div>
+  </template>
 
   <div class="shell">
     <main class="catalog">
       <h1 class="sr-only">Menu</h1>
       <button type="button" class="ticker" data-action="next-quote" title="Show another line"><span class="ticker__text" id="quote"></span></button>
-      <section id="spotlight" aria-label="Chef’s highlight"></section>
+      <section class="hero" id="spotlight" aria-roledescription="carousel" aria-label="Chef’s highlights">
+        <div class="hero__slide" id="hero-slide" aria-live="polite"></div>
+        <button type="button" class="hero__arrow hero__arrow--prev" data-action="hero-step" data-step="-1" aria-label="Previous highlight"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button type="button" class="hero__arrow hero__arrow--next" data-action="hero-step" data-step="1" aria-label="Next highlight"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <div class="hero__dots" id="hero-dots"></div>
+      </section>
       <div class="toolbar">
         <div class="toolbar__tabs" id="tabs" role="group" aria-label="Filter by course"></div>
-        <input type="search" id="search" class="input toolbar__search" placeholder="Search dishes or tags" aria-label="Search the menu" autocomplete="off">
+        <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" placeholder="Search dishes or tags..." aria-label="Search the menu" autocomplete="off"></label>
       </div>
       <p class="sr-only" id="result-status" role="status"></p>
       <ul class="menu" id="menu"></ul>
@@ -47,17 +94,19 @@
     <aside class="rail" id="rail" aria-labelledby="rail-title">
       <div class="rail__head">
         <div>
-          <p class="eyebrow" data-brand="name"></p>
           <h2 id="rail-title">Your order</h2>
         </div>
         <div class="rail__actions">
-          <button type="button" class="btn btn--sm" id="clear" data-action="clear">Clear order</button>
+          <button type="button" class="btn btn--sm" id="clear" data-action="clear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>Clear order</span></button>
           <button type="button" class="btn btn--icon rail__close" data-action="close-drawer" aria-label="Close order">×</button>
         </div>
       </div>
 
       <div class="rail__body">
-        <p class="empty" id="cart-empty">Add a dish to begin.</p>
+        <div class="empty" id="cart-empty">
+          <svg class="cloche" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 70a46 40 0 0 1 92 0zM8 80h104M60 30a6 6 0 1 1 .1 0M32 62q4-18 20-24M86 14l3-10M96 24l9-8M100 36l12-2"/></svg>
+          <p>Add a dish to begin.</p>
+        </div>
         <ul id="lines" aria-label="Items in your order"></ul>
         <form class="details" id="details" novalidate>
           <fieldset class="choices">
@@ -65,10 +114,10 @@
             <div class="choices__list" id="modes"></div>
           </fieldset>
           <label class="label" id="table-field">Table number <small id="table-hint"></small>
-            <input class="input" name="table" autocomplete="off">
+            <input class="input" name="table" autocomplete="off" placeholder="T-12">
           </label>
           <label class="label">Notes &amp; allergies <small>(optional)</small>
-            <textarea class="input" name="notes" rows="2" placeholder="e.g. Nut allergy"></textarea>
+            <textarea class="input" name="notes" rows="2" placeholder="e.g. Nut allergy, no onion"></textarea>
           </label>
         </form>
       </div>
@@ -79,7 +128,7 @@
         </label>
         <dl class="totals" id="totals" aria-live="polite"></dl>
         <p class="error" id="error" role="alert"></p>
-        <button type="button" class="btn btn--block" data-action="checkout">Order Now</button>
+        <button type="button" class="btn btn--block" data-action="checkout"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg><span>Order Now</span><svg class="ic ic--end" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
     </aside>
   </div>
@@ -293,6 +342,7 @@
   </template>
 
   <script src="config/store.config.js"></script>
+  <script src="data/photos.js"></script>
   <script src="data/menu.js"></script>
   <script src="data/quotes.js"></script>
   <script src="js/dom.js"></script>
